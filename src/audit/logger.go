@@ -1,6 +1,7 @@
 package audit
 
 import (
+	"fmt"
 	"log"
 	"os"
 )
@@ -27,14 +28,17 @@ func SetVersion(s string) {
 	version = s
 }
 
-func Info(s string) {
-	logger.Info.Println("l:INFO   ", "v:"+version, "m:"+s)
+func Info(s string, args ...any) {
+	msg := fmt.Sprintf(s, args...)
+	logger.Info.Println("l=INFO   ", "v="+version, "m="+msg)
 }
 
-func Warning(s string) {
-	logger.Warning.Println("l:WARNING", "v:"+version, "m:"+s)
+func Warning(s string, args ...any) {
+	msg := fmt.Sprintf(s, args...)
+	logger.Warning.Println("l=WARNING", "v="+version, "m="+msg)
 }
 
-func Error(s string) {
-	logger.Error.Println("l:ERROR  ", "v:"+version, "m:"+s)
+func Error(s string, args ...any) {
+	msg := fmt.Sprintf(s, args...)
+	logger.Error.Println("l=ERROR  ", "v="+version, "m="+msg)
 }

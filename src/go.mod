@@ -1,4 +1,4 @@
-module github.com/marciojalber/gobasics
+module github.com/marciojalber/marciojalber.com
 
 go 1.27.4
 
