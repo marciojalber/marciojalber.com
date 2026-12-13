@@ -12,10 +12,21 @@ import (
 	"github.com/marciojalber/marciojalber.com/audit"
 )
 
-var views = blocks.New("./views/html").Reload(true)
+var (
+	views = blocks.New("./views/html").Reload(true)
+	mux   *http.ServeMux
+)
 
 // Main function.
 func main() {
+	initViewerAndMux()
+	prepareAssets()
+	defineRoutes()
+	startServer()
+}
+
+// Initializes the viewer.
+func initViewerAndMux() {
 	if err := views.Load(); err != nil {
 		log.Fatal(err)
 	}
@@ -30,8 +41,11 @@ func main() {
 		}
 	*/
 
-	mux := http.NewServeMux()
+	mux = http.NewServeMux()
+}
 
+// Prepares the assets.
+func prepareAssets() {
 	assetsFS, err := fs.Sub(assets.Files, "assets")
 	if err != nil {
 		audit.Error(err.Error())
@@ -41,37 +55,30 @@ func main() {
 		"/assets/",
 		http.FileServer(http.FS(assetsFS)),
 	))
-
-	mux.HandleFunc("/", pageHome)
-
-	server := &http.Server{
-		Addr:    ":8080",
-		Handler: middleware(mux),
-	}
-
-	audit.Info("Server running on http://localhost:8080")
-	err = server.ListenAndServe()
-	if err != nil {
-		audit.Error(err.Error())
-	}
 }
 
 // Middleware function.
-func middleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		audit.Info("%s %s", r.Method, r.URL.Path)
-		next.ServeHTTP(w, r)
-	})
+func defineRoutes() {
+	mux.HandleFunc("/", pageHome)
 }
 
-// Respond for requests "/" and "/app/home".
-func pageHome(w http.ResponseWriter, r *http.Request) {
-	// name := r.URL.Query().Get("name")
-	data := map[string]any{
-		"appName":   "My CV",
-		"pageTitle": "Home",
+// Middleware function.
+func startServer() {
+	server := &http.Server{
+		Addr: ":8080",
+		Handler: func(next http.Handler) http.Handler {
+			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				audit.Info("%s %s", r.Method, r.URL.Path)
+				next.ServeHTTP(w, r)
+			})
+		}(mux),
 	}
-	renderPage(w, "main", "app/home", data)
+
+	audit.Info("Server running on http://localhost:8080")
+	err := server.ListenAndServe()
+	if err != nil {
+		audit.Error(err.Error())
+	}
 }
 
 func renderPage(w http.ResponseWriter, layout, page string, data map[string]any) {
@@ -86,3 +93,7 @@ func renderPage(w http.ResponseWriter, layout, page string, data map[string]any)
 		http.Error(w, "Internal Server Error", 500)
 	}
 }
+
+// https://bulma.io/documentation/
+// https://devicon.dev/
+// https://lucide.dev/icons/

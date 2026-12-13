@@ -1,0 +1,34 @@
+<p>Hey, dear!</p>
+<div class="container">
+  <h1 class="title">Márcio Jalber</h1>
+  <div class="grid is-col-min-18 mb-6">
+    <div class="cell is-align-content-center box" style="margin-right: 20px">
+      {{partial "pages/app/home/contact" .}}
+    </div>
+    <div class="cell is-align-content-center has-text-centered">
+      <div style="margin-bottom: -5px">
+        <img
+          src="https://leetcard.jacoblin.cool/marciojalber?theme=catppuccinMocha&font=Roboto"
+          alt="LeetCode metrics"
+          />
+      </div>
+      <span class="has-text-grey-light is-size-7">LeetCode metrics</span>
+    </div>
+  </div>
+  <div class="mt-5 box">
+    <h1 class="subtitle is-4">About</h1>
+    {{partial "pages/app/home/about" .}}
+  </div>
+  <div class="mt-5 box">
+    <h1 class="subtitle is-4">Hard skills</h1>
+    {{partial "pages/app/home/skills" .}}
+  </div>
+  <div class="mt-5 box">
+    <h1 class="subtitle is-4">Languages</h1>
+    {{partial "pages/app/home/langs" .}}
+  </div>
+</div>
+  <div class="mt-5 box">
+    <h1 class="subtitle is-4">Experiences</h1>
+    {{partial "pages/app/home/experiences" .}}
+  </div>
