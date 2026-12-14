@@ -64,6 +64,8 @@ jobs:
           SSH_KEY: ${{ secrets.SSH_KEY }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: |
           for v in SSH_KEY SSH_HOST SSH_USER; do
             if [ -z "${!v}" ]; then echo "Missing secret: $v"; exit 1; fi

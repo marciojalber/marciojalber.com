@@ -1,12 +1,15 @@
 package main
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/marciojalber/marciojalber.com/config"
+)
 
 // Respond for requests "/" and "/app/home".
 func pageHome(w http.ResponseWriter, r *http.Request) {
-	// name := r.URL.Query().Get("name")
 	data := map[string]any{
-		"appName":   "My CV",
+		"appName":   config.AppName,
 		"pageTitle": "Home",
 	}
 	renderPage(w, "main", "app/home/view", data)

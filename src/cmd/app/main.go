@@ -64,6 +64,7 @@ func prepareAssets() {
 // Middleware function.
 func defineRoutes() {
 	mux.HandleFunc("/", pageHome)
+	mux.HandleFunc("/email/test", serviceSendEmailTest)
 }
 
 // Middleware function.

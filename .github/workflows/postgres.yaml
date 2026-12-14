@@ -1,0 +1,78 @@
+name: PostgreSQL Infrastructure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install PostgreSQL
+    runs-on: ubuntu-latest
+
+    environment: VPS Hostinger
+
+    steps:
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          set -euo pipefail
+
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+
+          ssh-keygen -y -f ~/.ssh/id_deploy >/dev/null
+
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Install PostgreSQL
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          PG_PASS: ${{ secrets.PG_PASS }}
+        run: |
+          set -euo pipefail
+
+          test -n "$PG_PASS"
+
+          printf '%s\n' \
+            "POSTGRES_USER=app" \
+            "POSTGRES_PASSWORD=$PG_PASS" \
+            "POSTGRES_DB=app" |
+          ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" \
+            "sudo install -d -m 700 /opt/postgres &&
+             sudo sh -c 'umask 077; cat > /opt/postgres/.env'"
+
+          ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" 'bash -s' <<'EOF'
+          set -euo pipefail
+
+          docker network inspect web >/dev/null 2>&1 ||
+            docker network create web
+
+          if docker container inspect postgres >/dev/null 2>&1; then
+            echo "PostgreSQL container already exists. Skipping installation."
+            exit 0
+          fi
+
+          docker pull postgres:19
+          docker volume create postgres_data
+
+          docker run -d \
+            --name postgres \
+            --restart unless-stopped \
+            --network web \
+            --env-file /opt/postgres/.env \
+            --mount source=postgres_data,target=/var/lib/postgresql \
+            --health-cmd="pg_isready -U app -d app" \
+            --health-interval=10s \
+            --health-timeout=5s \
+            --health-retries=5 \
+            postgres:19
+
+          echo "PostgreSQL installation completed."
+          EOF
