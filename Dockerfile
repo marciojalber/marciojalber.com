@@ -9,7 +9,7 @@ RUN     go mod download
 COPY    ./src .
 
 RUN     CGO_ENABLED=0 GOOS=linux \
-        go build -trimpath -ldflags="-s -w" -o server .
+        go build -trimpath -ldflags="-s -w" -o server ./src/cmd/app/main.go
 
 # Production stage
 # FROM    scratch
