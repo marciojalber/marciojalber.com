@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"os"
 
 	"github.com/kataras/blocks"
 
@@ -13,7 +14,7 @@ import (
 )
 
 var (
-	views = blocks.New("./views/html").Reload(true)
+	views = blocks.New("./views/html")
 	mux   *http.ServeMux
 )
 
@@ -30,6 +31,9 @@ func initViewerAndMux() {
 	if err := views.Load(); err != nil {
 		log.Fatal(err)
 	}
+
+	isProd := os.Getenv("APP_ENV") == "prod"
+	views.Reload(!isProd)
 
 	/*
 		for name := range views.TemplateNames() {
