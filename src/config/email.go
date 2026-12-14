@@ -2,11 +2,18 @@
 package config
 
 // Host to send e-mails.
-const (
-	EmailHost      string = "smtp.hostinger.com"
-	EmailPortTLS   string = "587"
-	EmailPortSSL   string = "465"
-	EmailEnableTLS bool   = false
+type emailConfig struct {
+	Host        string
+	PortTLS     string
+	PortSSL     string
+	EnableTLS   bool
+	DefaultFrom string
+}
 
-	EmailDefaultFrom string = "no-reply@marciojalber.com"
-)
+var Email = emailConfig{
+	Host:        "smtp.hostinger.com",
+	PortTLS:     "587",
+	PortSSL:     "465",
+	EnableTLS:   false,
+	DefaultFrom: "no-reply@marciojalber.com",
+}

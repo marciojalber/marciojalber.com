@@ -15,13 +15,13 @@ import (
 
 func SendEmail(to, subject, msg string) error {
 	var port string
-	if config.EmailEnableTLS {
-		port = config.EmailPortTLS
+	if config.Email.EnableTLS {
+		port = config.Email.PortTLS
 	} else {
-		port = config.EmailPortSSL
+		port = config.Email.PortSSL
 	}
 
-	from := config.EmailDefaultFrom
+	from := config.Email.DefaultFrom
 	user := os.Getenv("SMTP_USER")
 	pass := os.Getenv("SMTP_PASS")
 
@@ -38,7 +38,7 @@ func SendEmail(to, subject, msg string) error {
 	}
 
 	tlsConfig := &tls.Config{
-		ServerName: config.EmailHost,
+		ServerName: config.Email.Host,
 		MinVersion: tls.VersionTLS12,
 	}
 	dialer := &net.Dialer{
@@ -48,7 +48,7 @@ func SendEmail(to, subject, msg string) error {
 	conn, err := tls.DialWithDialer(
 		dialer,
 		"tcp",
-		net.JoinHostPort(config.EmailHost, port),
+		net.JoinHostPort(config.Email.Host, port),
 		tlsConfig,
 	)
 	if err != nil {
@@ -56,13 +56,13 @@ func SendEmail(to, subject, msg string) error {
 	}
 	defer conn.Close()
 
-	client, err := smtp.NewClient(conn, config.EmailHost)
+	client, err := smtp.NewClient(conn, config.Email.Host)
 	if err != nil {
 		return err
 	}
 	defer client.Close()
 
-	auth := smtp.PlainAuth("", user, pass, config.EmailHost)
+	auth := smtp.PlainAuth("", user, pass, config.Email.Host)
 	if err = client.Auth(auth); err != nil {
 		// return fmt.Errorf("SMTP authentication failed: %w", err)
 		return err
