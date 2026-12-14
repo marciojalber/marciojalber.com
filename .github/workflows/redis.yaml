@@ -33,14 +33,14 @@ jobs:
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
-          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+          REDIS_PASS: ${{ secrets.REDIS_PASS }}
         run: |
           set -euo pipefail
 
-          test -n "$REDIS_PASSWORD"
+          test -n "$REDIS_PASS"
 
           printf '%s\n' \
-            "REDIS_PASSWORD=$REDIS_PASSWORD" |
+            "REDIS_PASSWORD=$REDIS_PASS" |
           ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" \
             "sudo install -d -m 700 /opt/redis &&
              sudo sh -c 'umask 077; cat > /opt/redis/.env'"
