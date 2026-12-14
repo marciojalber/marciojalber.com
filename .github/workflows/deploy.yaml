@@ -2,22 +2,14 @@ name: Deploy Go Applcation
 
 on:
   push:
-    branches:
-      - main
-
-permissions:
-  contents: read
-  packages: write
-
-concurrency:
-  group: production-deployment
-  cancel-in-progres: false
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
 
 jobs:
   build:
     name: Build and Publish
     runs-on: ubuntun-latest
-
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
