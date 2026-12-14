@@ -1,0 +1,72 @@
+name: Redis Infrastructure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install Redis
+    runs-on: ubuntu-latest
+
+    environment: VPS Hostinger
+
+    steps:
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          set -euo pipefail
+
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+
+          ssh-keygen -y -f ~/.ssh/id_deploy >/dev/null
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Install Redis
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          test -n "$REDIS_PASSWORD"
+
+          printf '%s\n' \
+            "REDIS_PASSWORD=$REDIS_PASSWORD" |
+          ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" \
+            "sudo install -d -m 700 /opt/redis &&
+             sudo sh -c 'umask 077; cat > /opt/redis/.env'"
+
+          ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" 'bash -s' <<'EOF'
+          set -euo pipefail
+
+          docker network inspect web >/dev/null 2>&1 ||
+            docker network create web
+
+          if docker container inspect redis >/dev/null 2>&1; then
+            echo "Redis container already exists. Skipping installation."
+            exit 0
+          fi
+
+          docker pull redis:8-alpine
+          docker volume create redis_data
+
+          docker run -d \
+            --name redis \
+            --restart unless-stopped \
+            --network web \
+            --env-file /opt/redis/.env \
+            --mount source=redis_data,target=/data \
+            redis:8-alpine \
+            sh -c 'exec redis-server --appendonly yes --requirepass "$REDIS_PASSWORD"'
+
+          echo "Redis installation completed."
+          EOF
