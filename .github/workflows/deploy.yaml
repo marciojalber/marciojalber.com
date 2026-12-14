@@ -77,8 +77,9 @@ jobs:
           
           ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" 'bash -s' <<'EOF'
           set -e
+          docker network inspect web >/dev/null 2>&1 || docker network create web
           docker pull ghcr.io/marciojalber/marciojalber.com:latest
           docker rm -f app || true
-          docker run -d --name app --restart unless-stopped -p 80:8080 \
+          docker run -d --name app --restart unless-stopped --network web \
             ghcr.io/marciojalber/marciojalber.com:latest
           EOF
