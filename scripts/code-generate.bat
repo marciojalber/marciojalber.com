@@ -1,5 +1,5 @@
 :: Executes the application
 
 cd src
-go run cmd\auto\main.go
+go run -C src cmd\auto\main.go
 cd ..
