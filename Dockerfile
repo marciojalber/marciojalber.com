@@ -9,7 +9,7 @@ RUN     go mod download
 COPY    src/ ./
 
 RUN     CGO_ENABLED=0 GOOS=linux \
-        go build -trimpath -ldflags="-s -w" -o /server ./cmd/app
+        go build -trimpath -ldflags="-s -w" -o ./server ./cmd/app
 
 # Production stage
 # FROM    scratch
@@ -22,8 +22,8 @@ ENV     APP_ENV=prod
 # COPY    --from=builder \
 #         /etc/ssl/certs/ca-certificates.crt \
 #         /etc/ssl/certs/
-COPY    --from=builder /app/server ./server
-COPY    --from=builder /app/views ./views
+COPY    --from=builder /app/src/server ./server
+COPY    --from=builder /app/src/views ./views
 
 EXPOSE 8080
 

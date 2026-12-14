@@ -52,7 +52,7 @@ func initViewerAndMux() {
 func prepareAssets() {
 	assetsFS, err := fs.Sub(assets.Files, "assets")
 	if err != nil {
-		audit.Error(err.Error())
+		audit.Error("%s", err.Error())
 	}
 
 	mux.Handle("GET /assets/", http.StripPrefix(
@@ -81,7 +81,7 @@ func startServer() {
 	audit.Info("Server running on http://localhost:8080")
 	err := server.ListenAndServe()
 	if err != nil {
-		audit.Error(err.Error())
+		audit.Error("%s", err.Error())
 	}
 }
 
