@@ -1,15 +1,15 @@
 # Build stage
 FROM golang:1.27 AS builder
 
-WORKDIR /app
+WORKDIR /app/src
 
 COPY    src/go.mod src/go.sum ./
 RUN     go mod download
 
-COPY    ./src .
+COPY    src/ ./
 
 RUN     CGO_ENABLED=0 GOOS=linux \
-        go build -trimpath -ldflags="-s -w" -o server ./src/cmd/app/main.go
+        go build -trimpath -ldflags="-s -w" -o /server ./cmd/app
 
 # Production stage
 # FROM    scratch

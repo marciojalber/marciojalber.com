@@ -5,6 +5,23 @@ on:
     branches: ["main"]
 
 jobs:
+  test:
+    name: Vet and Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: src/go.mod
+          cache-dependency-path: src/go.sum
+
+      - run: go vet ./...
+      - run: go test ./... -race -cover
+  
   build:
     name: Build and Publish
     runs-on: ubuntu-latest
