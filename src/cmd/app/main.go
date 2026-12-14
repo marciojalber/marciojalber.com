@@ -68,9 +68,9 @@ func defineRoutes() {
 
 // Middleware function.
 func startServer() {
-	port := ":8080"
+	port := "8080"
 	server := &http.Server{
-		Addr: port,
+		Addr: ":" + port,
 		Handler: func(next http.Handler) http.Handler {
 			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				audit.Info("%s %s", r.Method, r.URL.Path)
@@ -79,7 +79,7 @@ func startServer() {
 		}(mux),
 	}
 
-	audit.Info("Server running on http://localhost" + port)
+	audit.Info("Server running on http://localhost:%s", port)
 	err := server.ListenAndServe()
 	if err != nil {
 		audit.Error("%s", err.Error())

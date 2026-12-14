@@ -73,8 +73,11 @@ jobs:
           echo "$SSH_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
           ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" '
-            docker pull ghcr.io/marciojalber/marciojalber.com:latest &&
-            docker rm -f app || true
-            docker run -d --name app --restart unless-stopped -p 80:8080 \
-              ghcr.io/marciojalber/marciojalber.com:latest
+          
+          ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" 'bash -s' <<'EOF'
+          set -e
+          docker pull ghcr.io/marciojalber/marciojalber.com:latest
+          docker rm -f app || true
+          docker run -d --name app --restart unless-stopped -p 80:8080 \
+            ghcr.io/marciojalber/marciojalber.com:latest
+          EOF
