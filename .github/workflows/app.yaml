@@ -97,6 +97,7 @@ jobs:
           chmod 600 "$ENV_FILE"
 
           {
+            echo 'APP_ENV=prod\n'
             printf 'SMTP_USER=%s\n' "$SMTP_USER"
             printf 'SMTP_PASS=%s\n' "$SMTP_PASS"
             printf 'PG_USER=%s\n' "$PG_USER"
